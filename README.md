@@ -14,7 +14,7 @@ Se adopta un enfoque **static-first** con generación híbrida, lo que permite:
 - Escalabilidad sin complicaciones gracias a la separación de capas.
 
 ## Stack Tecnológico
-El sistema está construido sobre un stack moderno y probado en producción, seleccionado por su equilibrio entre rendimiento, seguridad y experiencia de desarrollo.
+El sistema se construirá sobre este stack, seleccionado por su equilibrio entre rendimiento, seguridad y experiencia de desarrollo.
 
 | Capa | Tecnología | Justificación |
 | :--- | :--- | :--- |
@@ -26,7 +26,7 @@ El sistema está construido sobre un stack moderno y probado en producción, sel
 | **Autenticación** | Lucia | Librería agnóstica de framework para manejo de sesiones. Simple, flexible y compatible con múltiples adaptadores de base de datos. |
 
 ## Estado actual
-La plataforma está **desplegada y operativa**, cubriendo las funcionalidades esenciales de la clínica:
+En diseño: este repositorio todavía no tiene código. La primera versión debe cubrir:
 - Página de inicio con información de servicios, equipo veterinario y valores del centro.
 - Sistema de citas online con confirmación por email.
 - Panel administrativo para gestionar horarios, mascotas y clientes.
