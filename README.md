@@ -1,51 +1,77 @@
-# Safe paw site
+# Safe Paw
 
-Plataforma profesional diseñada para optimizar la operativa diaria de centros veterinarios. Interfaz clara, rendimiento excepcional y herramientas enfocadas en el bienestar animal y la eficiencia del equipo.
+Citas en línea para una clínica veterinaria, con el panel que usa el personal para atenderlas. ASP.NET Core 10 y PostgreSQL.
 
-## Arquitectura
-El proyecto sigue una estructura modular con responsabilidades bien definidas. 
-La interfaz de usuario se construye con componentes reutilizables,
-mientras que la lógica de negocio y el acceso a datos permanecen desacoplados.  
+[![CI](https://github.com/miguelacaceresrios/Safe-paw-site/actions/workflows/ci.yml/badge.svg)](https://github.com/miguelacaceresrios/Safe-paw-site/actions/workflows/ci.yml)
 
-Se adopta un enfoque **static-first** con generación híbrida, lo que permite:
-- Carga inicial ultrarrápida y navegación fluida.
-- JavaScript mínimo en el cliente, solo donde es estrictamente necesario.
-- Optimización SEO granular para cada página.
-- Escalabilidad sin complicaciones gracias a la separación de capas.
+![Página de inicio con la próxima hora libre de cada veterinario](docs/inicio.webp)
 
-## Stack Tecnológico
-El sistema se construirá sobre este stack, seleccionado por su equilibrio entre rendimiento, seguridad y experiencia de desarrollo.
+## Qué hace
 
-| Capa | Tecnología | Justificación |
-| :--- | :--- | :--- |
-| **Frontend** | Astro + Alpine.js | Astro genera HTML estático con cero JS por defecto, Alpine añade interactividad ligera sin complejidad de SPA. Bundle final ínfimo. |
-| **Estilos** | UnoCSS | Motor de utilidades atómicas bajo demanda, más rápido que Tailwind, con un bundle CSS mínimo y personalización total. |
-| **Backend** | Hono + Cloudflare Workers | Hono es un framework ultrarrápido para el edge. Desplegado en Workers proporciona latencia global baja y escalado automático. |
-| **Base de Datos** | Neon | PostgreSQL serverless con branching instantáneo y escalado a cero. Ideal para entornos de desarrollo y producción sin gestión de servidores. |
-| **ORM / Query** | Kysely | Query builder type-safe para TypeScript. Control total sobre el SQL generado, sin magia, y con soporte excelente para PostgreSQL. |
-| **Autenticación** | Lucia | Librería agnóstica de framework para manejo de sesiones. Simple, flexible y compatible con múltiples adaptadores de base de datos. |
+**Para quien reserva**
+- Ve solo las horas donde cabe el servicio completo y reserva sin crear una cuenta.
+- Recibe la confirmación por correo y un recordatorio un día antes.
+- Consulta o cancela la cita desde un enlace privado.
 
-## Estado actual
-En diseño: este repositorio todavía no tiene código. La primera versión debe cubrir:
-- Página de inicio con información de servicios, equipo veterinario y valores del centro.
-- Sistema de citas online con confirmación por email.
-- Panel administrativo para gestionar horarios, mascotas y clientes.
-- Integración con Google Maps y formulario de contacto.
+**Para el personal**
+- Agenda del día: atender, marcar inasistencia, cancelar y dejar notas de la visita.
+- Turnos semanales y bloqueos por vacaciones o reuniones.
+- Historial de cada mascota.
+- Equipo y servicios.
 
-## Proyección
-Las próximas iteraciones se centrarán en añadir valor tanto para el personal como para los tutores:
-- Portal del cliente con historial médico completo de sus mascotas.
-- Recordatorios automáticos de vacunación y desparasitación vía SMS/WhatsApp.
-- Pasarela de pagos para abonar servicios en línea.
-- Módulo de fidelización con descuentos y promociones personalizadas.
+| Reservar | Agenda |
+| --- | --- |
+| ![Selección de hora y datos de la mascota](docs/reservar.webp) | ![Agenda del día en el panel](docs/agenda.webp) |
 
-## Paleta de colores
-- `#0B4F6C` Azul marino – Encabezados, botones principales, confianza.
-- `#3A7D8C` Verde azulado – Acentos, hover, elementos secundarios.
-- `#F9F6F0` Beige claro – Fondo principal, tarjetas.
-- `#E29578` Melocotón – Llamadas a la acción, iconos destacados.
-- `#2B2D42` Gris oscuro – Texto principal, pie de página.
+## Ejecutar
 
-## Fuentes
-- **Títulos:** Satoshi (moderna, geométrica, excelente legibilidad en pantalla).
-- **Cuerpo de texto:** General Sans (elegante y versátil).
+Solo necesitas Docker.
+
+```bash
+cp .env.example .env     # completa las tres variables
+docker compose up --build
+```
+
+- Sitio: http://localhost:8080
+- Panel: http://localhost:8080/panel, con el correo y la contraseña que pusiste en `.env`
+- Correos: http://localhost:8025. Se quedan ahí, no le llegan a nadie.
+
+La primera vez se carga una clínica ficticia para probar. Para empezar vacío, quita `Demo__Seed` de `docker-compose.yml`.
+
+## Lo difícil
+
+**Dos personas quieren la misma hora.** Las reservas de un veterinario pasan de a una y, además, PostgreSQL rechaza cualquier cruce con una restricción de exclusión. Si el código fallara, la base seguiría sin aceptar dos citas encimadas. Una prueba lanza 20 reservas simultáneas y comprueba que solo entra una. [Más detalle](docs/adr/0001-citas-sin-cruces.md).
+
+**El servidor de correo se cae.** El correo se guarda en la misma transacción que la cita y se envía después, con reintentos. Nunca hay una cita sin su aviso pendiente, ni un aviso de una cita que no existe. [Más detalle](docs/adr/0002-bandeja-de-salida.md).
+
+**La hora de la clínica no es la del servidor.** Todo se guarda en UTC y los turnos se interpretan en la zona de la clínica, incluidos los días en que cambia el reloj.
+
+**Un enlace en lugar de una cuenta.** El enlace lleva 256 bits al azar. En la tabla de citas solo queda su huella, y el texto del correo se borra después de enviarlo.
+
+## Estructura
+
+```
+src/SafePaw.Core     Reglas de la agenda. C# puro, sin base de datos ni web.
+src/SafePaw.Web      Páginas Razor, SQL con Dapper, correos y migraciones.
+tests/               11 pruebas del núcleo y 31 contra un PostgreSQL real.
+```
+
+El sitio no usa JavaScript: son formularios HTML, y la política de seguridad de contenido bloquea cualquier script.
+
+## Pruebas
+
+```bash
+dotnet test tests/SafePaw.Core.Tests
+dotnet test tests/SafePaw.IntegrationTests   # necesita Docker
+```
+
+## Límites actuales
+
+- Reservar no verifica que el correo sea de quien lo escribe. Se compensa con un máximo de cinco citas pendientes por correo y un límite de intentos por minuto.
+- Todas las cuentas del personal tienen los mismos permisos, y solo se crea la primera, desde la configuración.
+- Para cambiar la hora de una cita hay que cancelarla y reservar otra.
+- Faltan el mapa, el formulario de contacto y los pagos.
+
+## Licencia
+
+[MIT](LICENSE)
