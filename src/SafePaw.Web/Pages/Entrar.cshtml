@@ -1,0 +1,13 @@
+@page "/entrar"
+@model EntrarModel
+@{
+    ViewData["Title"] = "Entrada del personal";
+    ViewData["Private"] = true;
+}
+<form method="post" class="panel narrow">
+    <h1>Entrada del personal</h1>
+    <div asp-validation-summary="ModelOnly" class="notice bad" role="alert"></div>
+    <label>Correo <input asp-for="Email" autocomplete="username"><span asp-validation-for="Email" class="error"></span></label>
+    <label>Contraseña <input asp-for="Password" type="password" autocomplete="current-password"><span asp-validation-for="Password" class="error"></span></label>
+    <button class="btn">Entrar</button>
+</form>

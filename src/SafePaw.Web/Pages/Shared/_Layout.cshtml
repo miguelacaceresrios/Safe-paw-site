@@ -1,0 +1,65 @@
+@inject IOptions<ClinicOptions> Clinic
+@{
+    var clinic = Clinic.Value;
+    var inPanel = Context.Request.Path.StartsWithSegments("/panel");
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@(ViewData["Title"] is string title ? $"{title} · {clinic.Name}" : clinic.Name)</title>
+    <meta name="description" content="Clínica veterinaria. Reserva la cita de tu mascota en línea.">
+    @if (inPanel || ViewData["Private"] is true)
+    {
+        <meta name="robots" content="noindex">
+    }
+    <link rel="icon" href="~/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@700,900&f[]=general-sans@400,500,600&display=swap">
+    <link rel="stylesheet" href="~/site.css">
+</head>
+<body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <header class="top">
+        <a class="brand" href="/"><img src="~/icon.svg" alt="" width="30" height="30">@clinic.Name</a>
+        <nav aria-label="Principal">
+            @if (inPanel)
+            {
+                <a href="/panel" class="@(ViewData["Tab"] as string == "agenda" ? "on" : null)">Agenda</a>
+                <a href="/panel/horarios" class="@(ViewData["Tab"] as string == "horarios" ? "on" : null)">Horarios</a>
+                <a href="/panel/mascotas" class="@(ViewData["Tab"] as string == "mascotas" ? "on" : null)">Mascotas</a>
+                <a href="/panel/clinica" class="@(ViewData["Tab"] as string == "clinica" ? "on" : null)">Equipo y servicios</a>
+                <form method="post" action="/salir"><button class="link">Salir</button></form>
+            }
+            else
+            {
+                <a href="/#servicios">Servicios</a>
+                <a href="/#equipo">Equipo</a>
+                <a class="btn" href="/reservar">Reservar cita</a>
+            }
+        </nav>
+    </header>
+    <main id="contenido">
+        @if (TempData["Notice"] is string notice)
+        {
+            <p class="notice" role="status">@notice</p>
+        }
+        @if (TempData["Problem"] is string problem)
+        {
+            <p class="notice bad" role="alert">@problem</p>
+        }
+        @RenderBody()
+    </main>
+    @if (!inPanel)
+    {
+        <footer>
+            <p><strong>@clinic.Name</strong></p>
+            <p>
+                @if (clinic.Phone.Length > 0) { <a href="tel:@clinic.Phone.Replace(" ", "")">@clinic.Phone</a> }
+                @if (clinic.Email.Length > 0) { <a href="mailto:@clinic.Email">@clinic.Email</a> }
+            </p>
+            <p><a href="/panel">Entrada del personal</a></p>
+        </footer>
+    }
+</body>
+</html>

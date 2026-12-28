@@ -1,0 +1,82 @@
+@page "/reservar"
+@model ReservarModel
+@{
+    ViewData["Title"] = "Reservar cita";
+}
+<h1>Reservar cita</h1>
+
+<form method="get" class="panel picker">
+    <label>Servicio
+        <select name="servicio" required>
+            <option value="">Escoge uno</option>
+            @foreach (var service in Model.Services)
+            {
+                <option value="@service.Id" selected="@(service.Id == Model.Servicio)">@service.Name (@service.DurationMinutes min)</option>
+            }
+        </select>
+    </label>
+    <label>Veterinario
+        <select name="vet" required>
+            <option value="">Escoge uno</option>
+            @foreach (var vet in Model.Vets)
+            {
+                <option value="@vet.Id" selected="@(vet.Id == Model.Vet)">@vet.Name, @vet.Specialty.ToLowerInvariant()</option>
+            }
+        </select>
+    </label>
+    <label>Día
+        <input type="date" name="dia" required value="@Model.Day.ToString("yyyy-MM-dd")"
+               min="@Model.FirstDay.ToString("yyyy-MM-dd")" max="@Model.LastDay.ToString("yyyy-MM-dd")">
+    </label>
+    <button class="btn quiet">Ver horas</button>
+</form>
+
+@if (Model.Searched)
+{
+    <h2 class="day">@ClinicFormat.Day(Model.Day)</h2>
+    if (Model.Slots.Count == 0)
+    {
+        <p class="empty">
+            No quedan horas ese día.
+            @if (Model.NextDay is { } next)
+            {
+                <a href="/reservar?servicio=@Model.Servicio&vet=@Model.Vet&dia=@next.ToString("yyyy-MM-dd")">Ver @ClinicFormat.Day(next).ToLowerInvariant()</a>
+            }
+        </p>
+    }
+    else
+    {
+        <form method="post" class="booking" asp-route-servicio="@Model.Servicio" asp-route-vet="@Model.Vet" asp-route-dia="@Model.Day.ToString("yyyy-MM-dd")">
+            <div asp-validation-summary="ModelOnly" class="notice bad" role="alert"></div>
+            <fieldset class="slots">
+                <legend>Hora</legend>
+                @foreach (var slot in Model.Slots)
+                {
+                    <label>
+                        <input type="radio" name="Input.StartsAt" value="@slot.ToString("O")" required checked="@(slot == Model.Input.StartsAt)">
+                        <span>@Fmt.Time(slot)</span>
+                    </label>
+                }
+            </fieldset>
+            <span asp-validation-for="Input.StartsAt" class="error"></span>
+            <div class="columns">
+                <fieldset>
+                    <legend>Tu mascota</legend>
+                    <label>Nombre <input asp-for="Input.PetName"><span asp-validation-for="Input.PetName" class="error"></span></label>
+                    <label>Especie
+                        <select asp-for="Input.Species" asp-items="@ReservarModel.SpeciesOptions"></select>
+                        <span asp-validation-for="Input.Species" class="error"></span>
+                    </label>
+                    <label>¿Qué le pasa? <textarea asp-for="Input.Reason" rows="3"></textarea><span asp-validation-for="Input.Reason" class="error"></span></label>
+                </fieldset>
+                <fieldset>
+                    <legend>Tus datos</legend>
+                    <label>Nombre <input asp-for="Input.OwnerName" autocomplete="name"><span asp-validation-for="Input.OwnerName" class="error"></span></label>
+                    <label>Correo <input asp-for="Input.Email" autocomplete="email"><span asp-validation-for="Input.Email" class="error"></span></label>
+                    <label>Teléfono <input asp-for="Input.Phone" autocomplete="tel"><span asp-validation-for="Input.Phone" class="error"></span></label>
+                </fieldset>
+            </div>
+            <button class="btn big">Confirmar cita</button>
+        </form>
+    }
+}

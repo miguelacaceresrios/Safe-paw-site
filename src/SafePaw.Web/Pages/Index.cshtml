@@ -1,0 +1,62 @@
+@page
+@model IndexModel
+<section class="hero">
+    <div>
+        <h1>La cita de tu mascota, sin llamadas</h1>
+        <p class="lead">Escoge el servicio, mira las horas libres de verdad y reserva. Te llega la confirmación al correo y puedes cancelar desde ahí.</p>
+        <a class="btn big" href="/reservar">Reservar cita</a>
+    </div>
+    @if (Model.Next.Count > 0)
+    {
+        <aside class="next" aria-labelledby="proximas">
+            <h2 id="proximas">Próxima hora libre</h2>
+            <ul>
+                @foreach (var next in Model.Next)
+                {
+                    <li>
+                        <a href="/reservar?servicio=@next.ServiceId&vet=@next.Vet.Id&dia=@next.Day.ToString("yyyy-MM-dd")">
+                            <span><strong>@next.Vet.Name</strong>@next.Vet.Specialty</span>
+                            <span class="when"><strong>@Fmt.Time(next.StartsAt)</strong>@ClinicFormat.Day(next.Day)</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </aside>
+    }
+</section>
+
+<section id="servicios">
+    <h2>Servicios</h2>
+    <ul class="services">
+        @foreach (var service in Model.Services)
+        {
+            <li>
+                <h3>@service.Name</h3>
+                <p>@service.Description</p>
+                <p class="foot"><span>@service.DurationMinutes min</span><a href="/reservar?servicio=@service.Id">Ver horas</a></p>
+            </li>
+        }
+    </ul>
+</section>
+
+<section id="equipo">
+    <h2>Quién la va a atender</h2>
+    <ul class="team">
+        @foreach (var vet in Model.Vets)
+        {
+            <li>
+                <div>
+                    <h3>@vet.Name</h3>
+                    <p>@vet.Specialty</p>
+                </div>
+                <dl>
+                    @foreach (var line in Model.Hours(vet.Id))
+                    {
+                        <dt>@line.Days</dt>
+                        <dd>@line.Hours</dd>
+                    }
+                </dl>
+            </li>
+        }
+    </ul>
+</section>

@@ -1,0 +1,53 @@
+@page "/panel/mascotas/{id:int?}"
+@model MascotasModel
+@{
+    ViewData["Title"] = Model.Pet?.Name ?? "Mascotas";
+    ViewData["Tab"] = "mascotas";
+}
+@if (Model.Pet is { } pet)
+{
+    <p><a href="/panel/mascotas">Todas las mascotas</a></p>
+    <h1>@pet.Name</h1>
+    <p>@pet.Species, de @pet.OwnerName (<a href="mailto:@pet.OwnerEmail">@pet.OwnerEmail</a>)</p>
+    <h2>Historial</h2>
+    <ol class="history">
+        @foreach (var visit in Model.Visits)
+        {
+            <li>
+                <p class="time"><strong>@Fmt.ShortDate(visit.StartsAt)</strong>@AppointmentStatus.Label(visit.Status)</p>
+                <div>
+                    <p>@visit.ServiceName con @visit.VetName</p>
+                    <p class="hint">@visit.Reason</p>
+                    @if (visit.Notes.Length > 0)
+                    {
+                        <p class="notes">@visit.Notes</p>
+                    }
+                </div>
+            </li>
+        }
+    </ol>
+}
+else
+{
+    <h1>Mascotas</h1>
+    <form method="get" class="inline">
+        <input type="search" name="buscar" value="@Model.Buscar" aria-label="Buscar" placeholder="Mascota, dueño o correo">
+        <button class="btn">Buscar</button>
+    </form>
+    if (Model.Pets.Count == 0)
+    {
+        <p class="empty">@(Model.Buscar.Length == 0 ? "Las mascotas aparecen aquí con su primera cita." : "Ninguna coincide con esa búsqueda.")</p>
+    }
+    else
+    {
+        <table>
+            <thead><tr><th>Mascota</th><th>Especie</th><th>Dueño</th><th>Correo</th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Pets)
+                {
+                    <tr><td><a href="/panel/mascotas/@row.Id">@row.Name</a></td><td>@row.Species</td><td>@row.OwnerName</td><td>@row.OwnerEmail</td></tr>
+                }
+            </tbody>
+        </table>
+    }
+}

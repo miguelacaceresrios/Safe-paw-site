@@ -1,0 +1,30 @@
+@page "/cita/{token:length(64)}"
+@model CitaModel
+@{
+    var a = Model.Appointment;
+    ViewData["Title"] = $"Cita de {a.PetName}";
+    ViewData["Private"] = true;
+}
+<article class="ticket @(a.Status == AppointmentStatus.Cancelled ? "off" : null)">
+    <p class="state">@AppointmentStatus.Label(a.Status)</p>
+    <h1>@a.PetName</h1>
+    <p class="big-time">@Fmt.Day(a.StartsAt), @Fmt.Time(a.StartsAt)</p>
+    <dl>
+        <dt>Servicio</dt><dd>@a.ServiceName</dd>
+        <dt>Te atiende</dt><dd>@a.VetName</dd>
+        <dt>Motivo</dt><dd>@a.Reason</dd>
+    </dl>
+    @if (Model.CanCancel)
+    {
+        <form method="post"><button class="btn danger">Cancelar esta cita</button></form>
+    }
+    else if (a.Status == AppointmentStatus.Scheduled)
+    {
+        <p class="hint">Ya no se puede cancelar en línea. Llámanos si no puedes venir.</p>
+    }
+    else if (a.Status == AppointmentStatus.Cancelled)
+    {
+        <a class="btn" href="/reservar">Reservar otra</a>
+    }
+</article>
+<p class="hint">Guarda este enlace: con él puedes ver o cancelar la cita. No lo compartas.</p>

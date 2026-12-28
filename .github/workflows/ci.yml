@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - run: dotnet build SafePaw.slnx
+      - run: dotnet test tests/SafePaw.Core.Tests --no-build
+      # PostgreSQL corre en Testcontainers.
+      - run: dotnet test tests/SafePaw.IntegrationTests --no-build
+
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: solo-para-ci
+      STAFF_EMAIL: ci@example.com
+      STAFF_PASSWORD: solo-para-ci
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose up --build --detach
+      - name: El sitio responde y ofrece horas
+        run: |
+          curl --retry 20 --retry-delay 2 --retry-all-errors --fail --silent http://localhost:8080/salud
+          curl --fail --silent http://localhost:8080/ | grep --quiet "Próxima hora libre"
+      - if: failure()
+        run: docker compose logs

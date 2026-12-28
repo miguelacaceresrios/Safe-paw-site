@@ -1,0 +1,73 @@
+@page "/panel/horarios"
+@model HorariosModel
+@{
+    ViewData["Title"] = "Horarios";
+    ViewData["Tab"] = "horarios";
+}
+<h1>Horarios</h1>
+<div class="columns wide">
+    <section>
+        <h2>Turnos de cada semana</h2>
+        @foreach (var vet in Model.Vets)
+        {
+            <h3>@vet.Name</h3>
+            <table>
+                <tbody>
+                    @foreach (var shift in Model.Shifts[vet.Id])
+                    {
+                        <tr>
+                            <td>@ClinicFormat.Weekday(shift.Weekday)</td>
+                            <td>@ClinicFormat.Minutes(shift.StartMinute) – @ClinicFormat.Minutes(shift.EndMinute)</td>
+                            <td><form method="post" asp-page-handler="RemoveShift"><input type="hidden" name="id" value="@shift.Id"><button class="link">Quitar</button></form></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+    <div>
+        <form method="post" asp-page-handler="AddShift" class="panel">
+            <h2>Agregar turno</h2>
+            <label>Veterinario
+                <select name="vetId">@foreach (var vet in Model.Vets) { <option value="@vet.Id">@vet.Name</option> }</select>
+            </label>
+            <label>Día
+                <select name="weekday">@foreach (var day in new[] { 1, 2, 3, 4, 5, 6, 0 }) { <option value="@day">@ClinicFormat.Weekday(day)</option> }</select>
+            </label>
+            <div class="pair">
+                <label>Desde <input type="time" name="from" step="900" required></label>
+                <label>Hasta <input type="time" name="to" step="900" required></label>
+            </div>
+            <button class="btn">Agregar</button>
+            <p class="hint">Quitar un turno no cancela las citas que ya estaban reservadas.</p>
+        </form>
+
+        <form method="post" asp-page-handler="AddTimeOff" class="panel">
+            <h2>Bloquear un horario</h2>
+            <label>Veterinario
+                <select name="vetId">@foreach (var vet in Model.Vets) { <option value="@vet.Id">@vet.Name</option> }</select>
+            </label>
+            <label>Desde <input type="datetime-local" name="from" required></label>
+            <label>Hasta <input type="datetime-local" name="to" required></label>
+            <label>Motivo <input name="reason" maxlength="120" required placeholder="Vacaciones"></label>
+            <button class="btn">Bloquear</button>
+        </form>
+
+        @if (Model.TimeOff.Count > 0)
+        {
+            <section>
+                <h2>Bloqueos activos</h2>
+                <ul class="plain">
+                    @foreach (var off in Model.TimeOff)
+                    {
+                        <li>
+                            <span><strong>@off.VetName</strong>, @off.Reason<br>
+                            @Fmt.ShortDate(off.StartsAt) @Fmt.Time(off.StartsAt) – @Fmt.ShortDate(off.EndsAt) @Fmt.Time(off.EndsAt)</span>
+                            <form method="post" asp-page-handler="RemoveTimeOff"><input type="hidden" name="id" value="@off.Id"><button class="link">Quitar</button></form>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+</div>

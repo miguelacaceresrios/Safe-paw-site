@@ -1,0 +1,59 @@
+@page "/panel"
+@model IndexModel
+@{
+    ViewData["Title"] = "Agenda";
+    ViewData["Tab"] = "agenda";
+}
+<div class="bar">
+    <h1>@ClinicFormat.Day(Model.Day)</h1>
+    <form method="get" class="inline">
+        <a class="btn quiet" href="/panel?dia=@Model.Day.AddDays(-1).ToString("yyyy-MM-dd")">Anterior</a>
+        <input type="date" name="dia" aria-label="Día" value="@Model.Day.ToString("yyyy-MM-dd")">
+        <button class="btn quiet">Ir</button>
+        <a class="btn quiet" href="/panel?dia=@Model.Day.AddDays(1).ToString("yyyy-MM-dd")">Siguiente</a>
+    </form>
+</div>
+
+@if (Model.Appointments.Count == 0)
+{
+    <p class="empty">No hay citas este día.</p>
+}
+<ol class="agenda">
+    @foreach (var a in Model.Appointments)
+    {
+        <li class="@a.Status">
+            <p class="time"><strong>@Fmt.Time(a.StartsAt)</strong>@Fmt.Time(a.EndsAt)</p>
+            <div>
+                <h2><a href="/panel/mascotas/@a.PetId">@a.PetName</a> <small>@a.Species, de @a.OwnerName</small></h2>
+                <p>@a.ServiceName con @a.VetName</p>
+                <p class="hint">@a.Reason</p>
+                <p class="hint">Tel. @a.ContactPhone</p>
+                @if (a.Notes.Length > 0)
+                {
+                    <p class="notes">@a.Notes</p>
+                }
+            </div>
+            <div class="actions">
+                <p class="state">@AppointmentStatus.Label(a.Status)</p>
+                @if (a.Status == AppointmentStatus.Scheduled && a.StartsAt <= Model.Now)
+                {
+                    <form method="post">
+                        <input type="hidden" name="id" value="@a.Id">
+                        <input type="hidden" name="dia" value="@Model.Day.ToString("yyyy-MM-dd")">
+                        <label>Notas de la visita <textarea name="notes" rows="2" maxlength="4000"></textarea></label>
+                        <button class="btn" asp-page-handler="Attended">Atendida</button>
+                        <button class="btn quiet" asp-page-handler="NoShow">No asistió</button>
+                    </form>
+                }
+                else if (a.Status == AppointmentStatus.Scheduled)
+                {
+                    <form method="post">
+                        <input type="hidden" name="id" value="@a.Id">
+                        <input type="hidden" name="dia" value="@Model.Day.ToString("yyyy-MM-dd")">
+                        <button class="btn quiet" asp-page-handler="Cancel">Cancelar y avisar</button>
+                    </form>
+                }
+            </div>
+        </li>
+    }
+</ol>

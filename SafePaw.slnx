@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/SafePaw.Core/SafePaw.Core.csproj" />
+  <Project Path="src/SafePaw.Web/SafePaw.Web.csproj" />
+  <Project Path="tests/SafePaw.Core.Tests/SafePaw.Core.Tests.csproj" />
+  <Project Path="tests/SafePaw.IntegrationTests/SafePaw.IntegrationTests.csproj" />
+</Solution>

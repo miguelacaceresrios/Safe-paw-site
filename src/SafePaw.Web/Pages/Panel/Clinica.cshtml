@@ -1,0 +1,51 @@
+@page "/panel/clinica"
+@model ClinicaModel
+@{
+    ViewData["Title"] = "Equipo y servicios";
+    ViewData["Tab"] = "clinica";
+}
+<h1>Equipo y servicios</h1>
+<div class="columns wide">
+    <section>
+        <h2>Equipo</h2>
+        <table>
+            <tbody>
+                @foreach (var vet in Model.Vets)
+                {
+                    <tr class="@(vet.Active ? null : "off")">
+                        <td>@vet.Name</td><td>@vet.Specialty</td>
+                        <td><form method="post" asp-page-handler="ToggleVet"><input type="hidden" name="id" value="@vet.Id"><button class="link">@(vet.Active ? "Ocultar" : "Mostrar")</button></form></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <form method="post" asp-page-handler="AddVet" class="panel">
+            <h3>Agregar veterinario</h3>
+            <label>Nombre <input name="name" maxlength="100" required></label>
+            <label>Especialidad <input name="specialty" maxlength="100" required></label>
+            <button class="btn">Agregar</button>
+        </form>
+    </section>
+    <section>
+        <h2>Servicios</h2>
+        <table>
+            <tbody>
+                @foreach (var service in Model.Services)
+                {
+                    <tr class="@(service.Active ? null : "off")">
+                        <td>@service.Name</td><td>@service.DurationMinutes min</td>
+                        <td><form method="post" asp-page-handler="ToggleService"><input type="hidden" name="id" value="@service.Id"><button class="link">@(service.Active ? "Ocultar" : "Mostrar")</button></form></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <form method="post" asp-page-handler="AddService" class="panel">
+            <h3>Agregar servicio</h3>
+            <label>Nombre <input name="name" maxlength="100" required></label>
+            <label>Descripción <input name="description" maxlength="200" required></label>
+            <label>Duración en minutos <input type="number" name="minutes" min="10" max="480" step="5" value="30" required></label>
+            <button class="btn">Agregar</button>
+        </form>
+    </section>
+</div>
+<p class="hint">Ocultar no borra nada: deja de aparecer para reservas nuevas y las citas que ya existen siguen igual.</p>
